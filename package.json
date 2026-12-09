@@ -13,7 +13,7 @@
     "build": "tsc && cp nodes/Nipli/nipli.svg dist/nodes/Nipli/",
     "prepublishOnly": "npm run build"
   },
-  "files": ["dist"],
+  "files": ["dist", "index.js"],
   "n8n": {
     "n8nNodesApiVersion": 1,
     "credentials": ["dist/credentials/NipliApi.credentials.js"],
