@@ -1,0 +1,29 @@
+{
+  "name": "n8n-nodes-nipli",
+  "version": "1.0.0",
+  "description": "n8n node for Nipli: Polish company data from KRS, financial statements, people, registry events, EU grants and public tenders.",
+  "keywords": ["n8n-community-node-package", "nipli", "poland", "krs", "company-data", "kyb", "due-diligence"],
+  "license": "MIT",
+  "homepage": "https://nipli.pl/en/api",
+  "author": { "name": "Nipli", "email": "kontakt@nipli.pl" },
+  "repository": { "type": "git", "url": "git+https://github.com/getnipli/n8n-nodes-nipli.git" },
+  "engines": { "node": ">=20.15" },
+  "main": "index.js",
+  "scripts": {
+    "build": "tsc && cp nodes/Nipli/nipli.svg dist/nodes/Nipli/",
+    "prepublishOnly": "npm run build"
+  },
+  "files": ["dist"],
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "credentials": ["dist/credentials/NipliApi.credentials.js"],
+    "nodes": ["dist/nodes/Nipli/Nipli.node.js"]
+  },
+  "devDependencies": {
+    "n8n-workflow": "*",
+    "typescript": "^5.9.0"
+  },
+  "peerDependencies": {
+    "n8n-workflow": "*"
+  }
+}
