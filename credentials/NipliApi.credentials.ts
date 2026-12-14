@@ -7,7 +7,7 @@ export class NipliApi implements ICredentialType {
 
 	documentationUrl = 'https://nipli.pl/en/api';
 
-	icon: Icon = 'file:nipli.svg';
+	icon: Icon = 'file:../nodes/Nipli/nipli.svg';
 
 	properties: INodeProperties[] = [
 		{
