@@ -1,4 +1,4 @@
-import type { IAuthenticateGeneric, ICredentialTestRequest, ICredentialType, INodeProperties } from 'n8n-workflow';
+import type { IAuthenticateGeneric, ICredentialTestRequest, ICredentialType, Icon, INodeProperties } from 'n8n-workflow';
 
 export class NipliApi implements ICredentialType {
 	name = 'nipliApi';
@@ -6,6 +6,8 @@ export class NipliApi implements ICredentialType {
 	displayName = 'Nipli API';
 
 	documentationUrl = 'https://nipli.pl/en/api';
+
+	icon: Icon = 'file:nipli.svg';
 
 	properties: INodeProperties[] = [
 		{

@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-nipli",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "n8n node for Nipli: Polish company data from KRS, financial statements, people, registry events, EU grants and public tenders.",
   "keywords": [
     "n8n-community-node-package",
@@ -26,7 +26,7 @@
   },
   "main": "index.js",
   "scripts": {
-    "build": "tsc && cp nodes/Nipli/nipli.svg dist/nodes/Nipli/",
+    "build": "tsc && cp nodes/Nipli/nipli.svg dist/nodes/Nipli/ && cp nodes/Nipli/nipli.svg dist/credentials/",
     "prepublishOnly": "npm run build"
   },
   "files": [

@@ -7,7 +7,7 @@ import type {
 	INodeType,
 	INodeTypeDescription,
 } from 'n8n-workflow';
-import { NodeApiError, NodeOperationError } from 'n8n-workflow';
+import { NodeApiError, NodeConnectionTypes, NodeOperationError } from 'n8n-workflow';
 
 const BASE_URL = 'https://api.nipli.pl/api/v1';
 
@@ -24,13 +24,13 @@ const companyId = (operation: string[]): INodeProperties => ({
 	displayOptions: show('company', operation),
 });
 
-const limit = (resource: string, operation: string[], def: number, max = 100): INodeProperties => ({
+const limit = (resource: string, operation: string[], max = 100): INodeProperties => ({
 	displayName: 'Limit',
 	name: 'limit',
 	type: 'number',
 	typeOptions: { minValue: 1, maxValue: max },
-	default: def,
-	description: 'Max number of results to return. Every returned item is billed, so this caps the cost.',
+	default: 50,
+	description: 'Max number of results to return',
 	displayOptions: show(resource, operation),
 });
 
@@ -57,8 +57,8 @@ export class Nipli implements INodeType {
 		subtitle: '={{$parameter["operation"] + ": " + $parameter["resource"]}}',
 		description: 'Polish company data: KRS register, financial statements, people, events, grants and tenders',
 		defaults: { name: 'Nipli' },
-		inputs: ['main'],
-		outputs: ['main'],
+		inputs: [NodeConnectionTypes.Main],
+		outputs: [NodeConnectionTypes.Main],
 		usableAsTool: true,
 		credentials: [{ name: 'nipliApi', required: true }],
 		properties: [
@@ -89,7 +89,7 @@ export class Nipli implements INodeType {
 					{ name: 'Get', value: 'get', action: 'Get a company profile', description: 'Register data, board, shareholders, Nipli Score' },
 					{ name: 'Get Beneficial Owners', value: 'ubo', action: 'Get beneficial owners of a company' },
 					{ name: 'Get by NIP', value: 'byNip', action: 'Get invoice data by NIP', description: 'Name, address and VAT status for an invoice' },
-					{ name: 'Get E-Mails', value: 'emails', action: 'Get e-mail addresses of a company' },
+					{ name: 'Get Emails', value: 'emails', action: 'Get email addresses of a company' },
 					{ name: 'Get Events', value: 'events', action: 'Get registry events of a company' },
 					{ name: 'Get Financials', value: 'financials', action: 'Get financial statements of a company' },
 					{ name: 'Get People', value: 'persons', action: 'Get people linked to a company' },
@@ -128,7 +128,7 @@ export class Nipli implements INodeType {
 				placeholder: '7740001454',
 				displayOptions: show('company', ['byNip']),
 			},
-			limit('company', ['events'], 100, 500),
+			limit('company', ['events'], 500),
 			{
 				displayName: 'Fetch Data',
 				name: 'confirm',
@@ -137,7 +137,7 @@ export class Nipli implements INodeType {
 				description: 'Whether to fetch the companies. Off returns a free estimate (number of matches and cost); on bills 2 tokens per returned company.',
 				displayOptions: show('company', ['find']),
 			},
-			limit('company', ['find'], 25),
+			limit('company', ['find']),
 			{
 				displayName: 'Filters',
 				name: 'filters',
@@ -186,7 +186,7 @@ export class Nipli implements INodeType {
 				description: 'First name, surname or both (at least 3 characters)',
 				displayOptions: show('person', ['search']),
 			},
-			limit('person', ['search'], 25),
+			limit('person', ['search']),
 			{
 				displayName: 'Person Slug',
 				name: 'slug',
@@ -207,7 +207,7 @@ export class Nipli implements INodeType {
 				options: [{ name: 'Search', value: 'search', action: 'Search registry events', description: 'Board, capital, address changes, registrations, restructurings' }],
 				default: 'search',
 			},
-			limit('event', ['search'], 40),
+			limit('event', ['search']),
 			{
 				displayName: 'Filters',
 				name: 'filters',
@@ -250,7 +250,7 @@ export class Nipli implements INodeType {
 				options: [{ name: 'Search', value: 'search', action: 'Search EU funded projects' }],
 				default: 'search',
 			},
-			limit('grant', ['search'], 25),
+			limit('grant', ['search']),
 			{
 				displayName: 'Filters',
 				name: 'filters',
@@ -279,7 +279,7 @@ export class Nipli implements INodeType {
 				options: [{ name: 'Search', value: 'search', action: 'Search public tenders', description: 'Notices from the Polish Public Procurement Bulletin (BZP)' }],
 				default: 'search',
 			},
-			limit('tender', ['search'], 25),
+			limit('tender', ['search']),
 			{
 				displayName: 'Filters',
 				name: 'filters',
@@ -366,7 +366,7 @@ export class Nipli implements INodeType {
 					out.push({ json: { error: (error as Error).message }, pairedItem: { item: i } });
 					continue;
 				}
-				if (error instanceof NodeOperationError) throw error;
+				if (error instanceof NodeOperationError) throw new NodeOperationError(this.getNode(), error, { itemIndex: i });
 				throw new NodeApiError(this.getNode(), error as never, { itemIndex: i });
 			}
 		}
